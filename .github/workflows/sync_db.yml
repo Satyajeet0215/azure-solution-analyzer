@@ -1,0 +1,36 @@
+
+name: Sync GitHub to Databricks
+
+concurrency: databricks-sync
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    environment: prod
+
+    env:
+      DATABRICKS_AUTH_TYPE: github-oidc
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Databricks CLI
+        uses: databricks/setup-cli@main
+
+      - name: Sync Databricks Git Folder
+        run: |
+          databricks repos update \
+            /Workspace/Users/satyajitmahamuni@gmail.com/azure-solution-analyzer \
+            --branch main
